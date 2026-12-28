@@ -240,9 +240,11 @@ is genuinely unreliable.
 - **Language**: C# (.NET)
 - **Persistence**: EF Core + SQLite (single-file, local-first friendly)
 - **API**: ASP.NET Core minimal APIs
-- **Desktop (field)**: Avalonia — develop on macOS, ship a Windows `.exe`
-  *(pending final confirmation; alternative: WPF / WinUI if "true native" is
-  required)*
+- **Desktop (field)**: **Avalonia** — develop on macOS, ship a Windows `.exe`
+  *(confirmed)*
+  - Base theme: Avalonia's built-in `FluentTheme` (or a community theme:
+    FluentAvalonia, Material.Avalonia, Semi.Avalonia, SukiUI) — not from scratch.
+  - Design system: own tokens + components layered on the base theme.
 - **Web (owner)**: Blazor
 - **Tests**: xUnit
 
