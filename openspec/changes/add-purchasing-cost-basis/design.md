@@ -46,9 +46,22 @@ from their purchase. *Alternative:* `PembelianLine` as its own aggregate —
 rejected, it would scatter the invariant "a purchase has ≥ 1 line".
 
 **D3 — Value objects: `Money`, `Quantity`, `UnitPrice`, `Percentage`.**
-`Money` is stored as **integer rupiah** (IDR has no minor unit) — never `double`.
-Rationale: floating-point money silently corrupts cost and profit, which is
-exactly the class of bug this project exists to kill.
+`.NET` ships no first-party `Money` type (only raw `decimal` + `System.Globalization`
+formatting), so `Money` is **owned by us** as a `readonly record struct` over an
+**integer rupiah** amount (`long` minor units; IDR has no practical minor unit).
+Rationale: ownership keeps the domain's rules — legal currency, rounding,
+non-negativity — inside the domain, and integer rupiah is *exact* (no rounding
+drift, no culture surprises). It is a domain value object: its rules are our
+rules, not a package's.
+*Alternatives considered:* **NodaMoney** (the maintained general-purpose library:
+multi-currency, ISO 4217, rounding contexts, allocation) — rejected as overkill
+for a single-currency grocery, and it would couple the domain core to a
+third-party package; if multi-currency or allocation ever appears, adopt it
+*wrapped behind our own `Money`*, never referenced from `Domain` directly.
+**`decimal`** — rejected for this domain (IDR needs no minor unit); keep it as the
+fallback only if multi-currency with cents appears. **`double`** — never:
+floating-point money silently corrupts cost and profit, exactly the class of bug
+this project exists to kill.
 
 **D4 — Cost basis = the item's latest purchase unit price (net of discount).**
 Kept behind a `CostBasisPolicy` interface so the method is one swappable policy,
