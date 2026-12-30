@@ -12,7 +12,7 @@
 
 - [ ] 2.1 Implement `Money` as integer rupiah with arithmetic (add, subtract, non-negative guard, equality); unit tests cover no-decimals and rejection of negative amounts.
 - [ ] 2.2 Implement `Quantity` (positive integer) and `UnitPrice` (Money) with validation; unit tests cover the invalid-value cases (zero/negative qty).
-- [ ] 2.3 Implement `Packaging` (name + positive integer factor to the base unit) and base-unit conversion (`qty × factor`); unit tests cover 1 bal = 12 karton = 144 pcs and reject a non-positive factor.
+- [ ] 2.3 Implement `Packaging` (name + positive integer factor to the base unit and base-unit conversion (`qty × factor`), configured per item; unit tests cover per-item factors (cigar: 1 press = 10 pack; 1 bal = 10 press = 100 pack, another item 200) and reject a non-positive factor.
 
 ## 3. Domain model — the `Pembelian` aggregate
 
@@ -35,7 +35,7 @@
 
 - [ ] 6.1 Implement the "current cost of item" query returning the cost value and its source purchase line (spec: cost basis is queryable and traceable); test asserts the returned source line is the one that set it.
 - [ ] 6.2 Add a test asserting the invariant "no operation sets cost except recording a purchase" (design D7 / spec: cost cannot be set outside purchasing) — enumerate cost-affecting operations and assert the only writer is `RecordPembelian`.
-- [ ] 6.3 Implement the derived packaging view (sellable bal = floor, physical boxes = ceil) and the opname "bal + loose" count normaliser (spec: packaging availability is derived; opname accepts packaging plus loose); tests cover 143 and 145 base units with a 144 factor.
+- [ ] 6.3 Implement the derived packaging view (sellable bal = floor, physical boxes = ceil) and the opname "bal + loose" count normaliser (spec: packaging availability is derived; opname accepts packaging plus loose); tests cover 43 and 201 base units with a 100 factor.
 
 ## 7. Integration check
 

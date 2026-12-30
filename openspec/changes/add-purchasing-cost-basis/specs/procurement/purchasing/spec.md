@@ -28,13 +28,20 @@ line items MUST be rejected.
 
 The system SHALL model each item with a base unit (the smallest unit sold) and
 zero or more packaging units, each with an integer conversion factor to the base
-unit (e.g. 1 bal = 12 karton = 144 pcs). A packaging factor MUST be a positive
-integer.
+unit. Packaging is **configured per item** (stored, never hardcoded) — e.g. for
+cigars the base unit is *pack*: 1 press = 10 pack, 1 bal = 10 press (= 100 pack),
+and some items have 1 bal = 20 press (= 200 pack). A packaging factor MUST be a
+positive integer.
 
 #### Scenario: Convert a packaging quantity to the base unit
 
-- **WHEN** a purchase line records 1 bal of an item whose bal factor is 144
-- **THEN** the line corresponds to 144 base units
+- **WHEN** a purchase line records 1 bal of a cigar item whose bal factor is 100
+- **THEN** the line corresponds to 100 base units (pack)
+
+#### Scenario: Factors vary per item
+
+- **WHEN** item A has bal factor 100 and item B has bal factor 200
+- **THEN** 1 bal of A is 100 pack and 1 bal of B is 200 pack
 
 #### Scenario: Reject a non-positive conversion factor
 
@@ -49,8 +56,8 @@ that sets an item's cost.
 
 #### Scenario: Recording a purchase sets item cost
 
-- **WHEN** a purchase line for item X records 1 bal at Rp 144,000 (factor 144)
-- **THEN** item X's cost basis becomes Rp 1,000 per base unit
+- **WHEN** a purchase line for item X records 1 bal at Rp 100,000 (bal factor 100)
+- **THEN** item X's cost basis becomes Rp 1,000 per base unit (pack)
 
 ### Requirement: Cost basis is latest price, with moving-average fallback
 
@@ -99,13 +106,13 @@ opened bal MUST NOT be sellable as a bal.
 
 #### Scenario: A partially used bal is not sellable as a bal
 
-- **WHEN** an item has 143 base units on hand and 1 bal = 144 base units
+- **WHEN** an item has 43 base units on hand and 1 bal = 100 base units
 - **THEN** sellable bal is 0 and physical boxes is 1
 
 #### Scenario: Full bal availability
 
-- **WHEN** an item has 145 base units on hand and 1 bal = 144 base units
-- **THEN** sellable bal is 1 and physical boxes is 2
+- **WHEN** an item has 201 base units on hand and 1 bal = 100 base units
+- **THEN** sellable bal is 2 and physical boxes is 3
 
 ### Requirement: Opname accepts packaging plus loose counts
 
@@ -114,8 +121,8 @@ loose base units, and normalise it to base units.
 
 #### Scenario: Count entered as bal plus loose
 
-- **WHEN** a count records 2 bal and 10 pcs for an item with bal factor 144
-- **THEN** the counted stock is 298 base units
+- **WHEN** a count records 2 bal and 10 pack for an item with bal factor 100
+- **THEN** the counted stock is 210 base units
 
 ### Requirement: Cost basis is queryable and traceable
 

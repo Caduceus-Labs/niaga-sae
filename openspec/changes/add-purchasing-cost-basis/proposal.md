@@ -14,9 +14,11 @@ cost basis**, so cost can never again be invented at the point of sale.
 
 - Introduce **purchasing**: record a supplier purchase note (*nota pembelian*)
   with one or more line items (item, quantity, packaging unit, unit price).
-- Model **units as packaging**: each item has a base unit (smallest sold) and
-  packaging units with conversion factors (bal, karton → pcs). The store buys in
-  **bal**; stock is stored in base units only.
+- Model **units as packaging**: each item has a base unit (smallest sold — pack
+  for cigars) and packaging units with conversion factors, **configured per
+  item**. For cigars: 1 press = 10 pack; 1 bal = 10 press (= 100 pack), some
+  items 1 bal = 20 press (= 200 pack). The store buys in **bal**; stock is
+  stored in base units only.
 - A purchase line's **unit price (*harga beli*) is the origin of the item's cost
   basis**, expressed per base unit. The system now owns that number instead of a
   human typing it later. Default policy is **latest purchase price**; legacy
@@ -64,10 +66,11 @@ cost basis**, so cost can never again be invented at the point of sale.
 - **Costing method**: latest purchase price per base unit by default; legacy
   stock whose cost is unknown falls back to the moving weighted average of
   known-cost purchases.
-- **Units / packaging**: stock is held in one base unit; bal and karton are
-  packaging conversion factors. Purchases are entered in bal (the store buys in
-  bal). Sellable bal = `floor(stock ÷ factor)`; physical boxes =
-  `ceil(stock ÷ factor)`; opname accepts "bal + loose".
+- **Units / packaging**: stock is held in one base unit; bal and press are
+  packaging conversion factors, **configured per item** (cigars: 1 press = 10
+  pack, 1 bal = 10 or 20 press). Purchases are entered in bal. Sellable bal =
+  `floor(stock ÷ factor)`; physical boxes = `ceil(stock ÷ factor)`; opname
+  accepts "bal + loose".
 - **Scope of "stock"**: include stock-in — a purchase without goods-in is not a
   purchase. "Stock-in" is the goods-in created by a purchase, **not** opname;
   opname stays out of scope and currently cannot be finalised. Stock is *book
@@ -77,6 +80,6 @@ cost basis**, so cost can never again be invented at the point of sale.
 
 ## Still open
 
-- **Actual conversion factors** (1 bal = ? karton = ? pcs) and whether they are
-  fixed per item or vary by supplier — needed before UoM persistence lands.
 - **Rounding of cost per base unit** (packaging price ÷ factor is rarely exact).
+- **Factor edits** — if an item's packaging factors ever change, keep the old
+  factor for history or overwrite?

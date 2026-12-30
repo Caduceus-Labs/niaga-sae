@@ -213,9 +213,11 @@ on top.
   stock** only — never assume it equals the physical shelf. Opname, whenever it
   happens, is the correction.
 - **Packaging hierarchy.** Goods are bought in **bal**; they are now also sold
-  in smaller units (karton → pcs). Stock is stored in one base unit; bal and
-  karton are conversion factors. The owner still wants to read stock in bal, so
-  pack views are derived, not stored. An opened bal is not sellable as a bal.
+  in smaller units (for cigars: bal → press → pack). Stock is stored in one base
+  unit; packaging units are configured **per item** with conversion factors
+  (e.g. 1 bal = 10 press, 1 press = 10 pack; some items 1 bal = 20 press). The
+  owner still wants to read stock in bal, so pack views are derived, not stored.
+  An opened bal is not sellable as a bal.
 
 Hardening options (ranked, cheapest first):
 
@@ -282,7 +284,8 @@ software):
    HPP         cost of goods sold
    nota/struk  receipt
    bal         bulk buy unit (box / bale)
-   karton      carton — sub-bal packaging
+   press       bal's sub-unit for cigars (1 bal = 10 or 20 press)
+   pack        smallest unit for cigars (base unit; 1 press = 10 pack)
    satuan      base unit (smallest unit sold)
 ```
 

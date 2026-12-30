@@ -93,24 +93,28 @@ data. Rationale: keeps the domain deep where it matters and avoids gold-plating
 master data.
 
 **D8 — Units: one base unit, packaging as conversion; purchases enter in bal.**
-Each item has a base unit (the smallest unit sold, e.g. pcs) and zero or more
-packaging units with integer factors (e.g. 1 bal = 12 karton = 144 pcs). The
-store buys in **bal**, so a purchase line is entered in bal and stock receives
-`qty × factor` base units. Stock is stored **only** in base units; packaging is
-a derived view: sellable bal = `floor(stock ÷ factor)`, physical box count =
-`ceil(stock ÷ factor)`. An opened bal is not a sellable bal — its remainder is
-loose karton/pcs. Opname accepts "bal + loose" and normalises to base.
-Rationale: one ledger, no double counting; "bal as bal" is a display over the
-same number. *Alternatives:* stock per packaging level — rejected (double
-counts, drifts, a half-sold box has no home); pack-as-SKU — rejected (splits an
-item's stock, breaks costing).
+Each item has a base unit (the smallest unit sold — *pack* for cigars, pcs for
+groceries) and zero or more packaging units with integer factors, **configured
+per item on the item master** (stored, never hardcoded). E.g. cigars: 1 press =
+10 pack; 1 bal = 10 press (= 100 pack), some items 1 bal = 20 press (= 200 pack).
+The store buys in **bal**, so a purchase line is entered in bal and stock
+receives `qty × factor` base units. Stock is stored **only** in base units;
+packaging is a derived view: sellable bal = `floor(stock ÷ factor)`, physical box
+count = `ceil(stock ÷ factor)`. An opened bal is not a sellable bal — its
+remainder is loose press/pack. Opname accepts "bal + loose" and normalises to
+base. Rationale: one ledger, no double counting; "bal as bal" is a display over
+the same number, and per-item factors handle "some bal is 10 press, some 20".
+*Alternatives:* stock per packaging level — rejected (double counts, drifts, a
+half-sold box has no home); pack-as-SKU — rejected (splits an item's stock,
+breaks costing).
 
 ## Risks / Trade-offs
 
 - **Legacy stock has no true cost** → the moving-average fallback (D4) is an
   estimate, not a fact; it exists so cost is never blank. Reports should treat it
   as approximate.
-- **Cost per base unit rarely divides evenly** (e.g. Rp 155,040 ÷ 144) → the
+- **Cost per base unit rarely divides evenly** (e.g. Rp 155,040 ÷ 100 =
+  1,550.4) → the
   cost basis must survive division (precision-backed type, or kept as the lot
   total and allocated at sale); never truncate at intake. Rounding is decided
   once, at the sale.
