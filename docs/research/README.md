@@ -9,6 +9,7 @@ already decided, and what is still unknown. Update in place as threads resolve.
 | Two books | [two-books.md](two-books.md) | How do tax vs cashflow books differ in practice? |
 | Opname | [opname.md](opname.md) | How does a stock count adjust stock (selisih)? |
 | Costing | [costing.md](costing.md) | Who owns harga beli → HPP → profit? |
+| Units & packaging | [uom.md](uom.md) | Buying in bal, selling smaller — how is stock kept? |
 | Availability | [availability.md](availability.md) | How to harden PC-first + home wifi cheaply? |
 | Integration | [integration.md](integration.md) | Old software limits; mobile monitoring later. |
 | Bon policy | [bon-policy.md](bon-policy.md) | How to taper customer credit (bon)? |

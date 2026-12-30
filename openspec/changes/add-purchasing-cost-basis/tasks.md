@@ -11,19 +11,19 @@
 ## 2. Domain model — value objects
 
 - [ ] 2.1 Implement `Money` as integer rupiah with arithmetic (add, subtract, non-negative guard, equality); unit tests cover no-decimals and rejection of negative amounts.
-- [ ] 2.2 Implement `Quantity` (positive integer) and `UnitPrice` (Money) and `Percentage` (0–100) with validation; unit tests cover the invalid-value cases (zero/negative qty, discount > 100%).
-- [ ] 2.3 Implement the discount rule `(qty × unit price − discount) ÷ qty` as an effective-unit-cost calculation; unit tests cover both percentage and absolute discounts (including the spec examples 155040/10% → 139536).
+- [ ] 2.2 Implement `Quantity` (positive integer) and `UnitPrice` (Money) with validation; unit tests cover the invalid-value cases (zero/negative qty).
+- [ ] 2.3 Implement `Packaging` (name + positive integer factor to the base unit) and base-unit conversion (`qty × factor`); unit tests cover 1 bal = 12 karton = 144 pcs and reject a non-positive factor.
 
 ## 3. Domain model — the `Pembelian` aggregate
 
 - [ ] 3.1 Implement `Pembelian` (root) + `PembelianLine` with `AddLine`; enforce "at least one line" and recompute line totals on change; unit tests cover the reject-empty-purchase scenario and a multi-line total.
-- [ ] 3.2 Implement the `PembelianDicatat` domain event, raised on recording a purchase, carrying item id + quantity + effective unit cost; unit test asserts the event is raised with the right payload.
-- [ ] 3.3 Implement `CostBasisPolicy` (design D4: latest net unit price) behind an interface; unit test asserts the item's cost becomes the line's effective unit price.
+- [ ] 3.2 Implement the `PembelianDicatat` domain event, raised on recording a purchase, carrying item id + base-unit quantity + cost per base unit; unit test asserts the event is raised with the right payload.
+- [ ] 3.3 Implement `CostBasisPolicy` (design D4: latest price per base unit, moving-average fallback for unknown-cost stock) behind an interface; unit tests cover both paths.
 
 ## 4. Application — the use case
 
 - [ ] 4.1 Implement the `RecordPembelian` command + handler (the driving use case) with an in-memory `IPembelianRepository`; unit test drives the full path purchase → aggregate → stored → event raised.
-- [ ] 4.2 Implement the stock-in event handler consuming `PembelianDicatat` (design D5) against an `IStockRepository`; unit test asserts stock on hand increases by the line quantity (spec: stock increases by quantity purchased).
+- [ ] 4.2 Implement the stock-in event handler consuming `PembelianDicatat` (design D5) against an `IStockRepository`; unit test asserts stock on hand increases by the base-unit quantity (spec: stock increases by the converted quantity).
 
 ## 5. Infrastructure — persistence (schema derived last)
 
@@ -35,6 +35,7 @@
 
 - [ ] 6.1 Implement the "current cost of item" query returning the cost value and its source purchase line (spec: cost basis is queryable and traceable); test asserts the returned source line is the one that set it.
 - [ ] 6.2 Add a test asserting the invariant "no operation sets cost except recording a purchase" (design D7 / spec: cost cannot be set outside purchasing) — enumerate cost-affecting operations and assert the only writer is `RecordPembelian`.
+- [ ] 6.3 Implement the derived packaging view (sellable bal = floor, physical boxes = ceil) and the opname "bal + loose" count normaliser (spec: packaging availability is derived; opname accepts packaging plus loose); tests cover 143 and 145 base units with a 144 factor.
 
 ## 7. Integration check
 

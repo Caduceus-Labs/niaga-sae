@@ -8,6 +8,10 @@
 - Opname = physical count (hitung fisik).
 - It is a physical-spine only activity (gudang hat).
 - A count produces a difference (selisih) against system stock.
+- The store needs opname but **cannot finish and finalise it** — so system
+  stock is book stock only; opname is the correction whenever it happens.
+- Counts are entered as whole packaging (bal) plus loose base units (pcs) and
+  normalised to the base unit — see `uom.md`.
 
 ## What's still unknown
 

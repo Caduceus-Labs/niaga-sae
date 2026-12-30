@@ -208,6 +208,14 @@ on top.
 - Failure modes: if the main PC is down or the wifi is down, **the cashier is
   down**.
 - Availability is something to improve — cheaply.
+- **No real-time physical stock.** A physical count (opname) is needed, but the
+  store cannot finish and finalise it. The system's stock is therefore **book
+  stock** only — never assume it equals the physical shelf. Opname, whenever it
+  happens, is the correction.
+- **Packaging hierarchy.** Goods are bought in **bal**; they are now also sold
+  in smaller units (karton → pcs). Stock is stored in one base unit; bal and
+  karton are conversion factors. The owner still wants to read stock in bal, so
+  pack views are derived, not stored. An opened bal is not sellable as a bal.
 
 Hardening options (ranked, cheapest first):
 
@@ -273,6 +281,9 @@ software):
    harga beli  buying price / cost basis
    HPP         cost of goods sold
    nota/struk  receipt
+   bal         bulk buy unit (box / bale)
+   karton      carton — sub-bal packaging
+   satuan      base unit (smallest unit sold)
 ```
 
 ---
@@ -285,6 +296,7 @@ Detailed notes live in `docs/research/`.
 - **two-books** — the exact "remove some, add some" mechanics.
 - **opname** — how selisih adjusts stock.
 - **costing** — harga beli → HPP → profit; who owns the cost basis.
+- **uom** — units & packaging: buying in bal, selling smaller, derived pack views.
 - **availability** — cheap hardening: mini box, UPS, wired, local-first?
 - **integration** — old software limits, mobile monitoring later.
 - **bon-policy** — how to taper customer credit without breaking it.

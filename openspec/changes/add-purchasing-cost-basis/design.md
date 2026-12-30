@@ -23,8 +23,8 @@ This slice owns the "creates" end and must leave a clean seam for the rest.
 **Non-Goals**
 
 - No AP/`hutang` settlement, no two-books posting, no POS, no opname, no
-  returns, no mobile, no UI. Those consume this slice later; they are not built
-  here.
+  returns, no mobile, no UI, no discount tracking. Those consume this slice
+  later; they are not built here.
 - No legacy data migration — there is no legacy store to import (greenfield).
 
 ## Decisions
@@ -45,7 +45,7 @@ Rationale: consistency boundary around the purchase; lines have no meaning apart
 from their purchase. *Alternative:* `PembelianLine` as its own aggregate —
 rejected, it would scatter the invariant "a purchase has ≥ 1 line".
 
-**D3 — Value objects: `Money`, `Quantity`, `UnitPrice`, `Percentage`.**
+**D3 — Value objects: `Money`, `Quantity`, `UnitPrice`.**
 `.NET` ships no first-party `Money` type (only raw `decimal` + `System.Globalization`
 formatting), so `Money` is **owned by us** as a `readonly record struct` over an
 **integer rupiah** amount (`long` minor units; IDR has no practical minor unit).
@@ -63,20 +63,25 @@ fallback only if multi-currency with cents appears. **`double`** — never:
 floating-point money silently corrupts cost and profit, exactly the class of bug
 this project exists to kill.
 
-**D4 — Cost basis = the item's latest purchase unit price (net of discount).**
-Kept behind a `CostBasisPolicy` interface so the method is one swappable policy,
-not logic smeared across the codebase. Rationale: simplest correct-enough basis
-for a first slice, and it matches the spec literally ("cost becomes P").
-*Alternative:* moving weighted average or FIFO — more correct for profit, but
-that is the `docs/research/costing.md` question; resolving it becomes its own
-later change, and the policy seam makes that a local edit.
+**D4 — Cost basis = the item's latest purchase price per base unit, with a
+moving-average fallback for unknown-cost stock.** Kept behind a `CostBasisPolicy`
+interface so the method is one swappable policy, not logic smeared across the
+codebase. Rationale: latest price is the default the store actually thinks in,
+and it matches the spec literally; legacy stock whose cost is gone has no latest
+price, so it falls back to the moving weighted average of known-cost purchases.
+**Discounts do NOT reduce cost**: HPP uses the full (gross) purchase price —
+supplier discounts arrive as separate transactions and are not tracked in this
+slice. *Alternatives:* pure moving average or FIFO — more correct for profit in
+general, but the store's rule is latest-price-by-default with average only for
+the unknown-cost pool; the policy seam keeps a future switch local.
 
 **D5 — Stock-in happens via a domain event, not inside the aggregate.**
-`Pembelian` raises `PembelianDicatat` (carrying item + qty + effective unit
-cost). An inventory handler in the Application layer applies it. Rationale: keeps
-the "physical spine" movement decoupled from procurement, and previews the same
-seam Sales/Accounting will use. *Alternative:* mutate stock directly in the
-aggregate — rejected, it couples two bounded contexts.
+`Pembelian` raises `PembelianDicatat` (carrying item + base-unit quantity +
+effective unit cost per base unit). An inventory handler in the Application
+layer applies it. Rationale: keeps the "physical spine" movement decoupled from
+procurement, and previews the same seam Sales/Accounting will use. *Alternative:*
+mutate stock directly in the aggregate — rejected, it couples two bounded
+contexts.
 
 **D6 — Repositories are interfaces in `Domain`; EF Core implements them in
 `Infrastructure`. Schema is derived last.** Map `Pembelian`/`PembelianLine` to
@@ -87,17 +92,38 @@ CRUD aggregates owned by other contexts; this slice holds their ids, not their
 data. Rationale: keeps the domain deep where it matters and avoids gold-plating
 master data.
 
+**D8 — Units: one base unit, packaging as conversion; purchases enter in bal.**
+Each item has a base unit (the smallest unit sold, e.g. pcs) and zero or more
+packaging units with integer factors (e.g. 1 bal = 12 karton = 144 pcs). The
+store buys in **bal**, so a purchase line is entered in bal and stock receives
+`qty × factor` base units. Stock is stored **only** in base units; packaging is
+a derived view: sellable bal = `floor(stock ÷ factor)`, physical box count =
+`ceil(stock ÷ factor)`. An opened bal is not a sellable bal — its remainder is
+loose karton/pcs. Opname accepts "bal + loose" and normalises to base.
+Rationale: one ledger, no double counting; "bal as bal" is a display over the
+same number. *Alternatives:* stock per packaging level — rejected (double
+counts, drifts, a half-sold box has no home); pack-as-SKU — rejected (splits an
+item's stock, breaks costing).
+
 ## Risks / Trade-offs
 
+- **Legacy stock has no true cost** → the moving-average fallback (D4) is an
+  estimate, not a fact; it exists so cost is never blank. Reports should treat it
+  as approximate.
+- **Cost per base unit rarely divides evenly** (e.g. Rp 155,040 ÷ 144) → the
+  cost basis must survive division (precision-backed type, or kept as the lot
+  total and allocated at sale); never truncate at intake. Rounding is decided
+  once, at the sale.
+- **Book vs physical diverges the moment a bal opens** → sellable bal drops by 1
+  while the physical box count stays 1. Stock is *book stock* only; opname (which
+  currently cannot be finalised) is the correction.
 - **Placeholder costing method (D4)** → isolated behind `CostBasisPolicy`; the
-  swap to average/FIFO is one implementation, no spec change to this slice.
+  swap to pure average/FIFO is one implementation, no spec change to this slice.
 - **Event handler failure loses a stock movement** → for this slice run the
   handler in the same transaction (outbox deferred); revisit when reliability
   matters.
 - **Over-modelling vs a grocery's CRUD reality** → kept in check by D7: only
   purchasing/costing is modelled richly.
-- **Discount conventions** (per-*line* vs per-*nota*) are assumed per-line here;
-  confirm against the legacy `Input Nota Pembelian` screen before building.
 
 ## Migration Plan
 
